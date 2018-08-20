@@ -1,12 +1,11 @@
 <?php
 /**
  * Plugin Name:     Flickr Widget
- * Plugin URI:      http://gitlab.com/carboncoop/wp-flickr-widget
+ * Plugin URI:      https://gitlab.com/carboncoop/wp-flickr-widget
  * Description:     Modified Swift Framework Flickr photos widget
  * Author:          Swift Framework / Anna Sidwell
  * Version:         0.1.0
- *
- * @package         Flickr_Widget
+ * GitLab Plugin URI: carboncoop/wp-flickr-widget
  */
 
 class flickr_widget extends WP_Widget {
@@ -89,13 +88,14 @@ class flickr_widget extends WP_Widget {
 
 			$.getJSON(url, function(data) {
 				$.each(data.items, function(index, item) {
-					console.log(index, item);
-
+					// Scale down
 					var src = item.media.m.replace('_m.jpg', '_s.jpg');
 
 					$('<img class="flickr">')
 						.attr("src", src)
 						.attr('alt', item.title)
+						.attr('width', 81)
+						.attr('height', 81)
 						.appendTo('#<?php echo $widget_id; ?>')
 						.wrap("<li><a href='" + item.link + "' class='flickr-img-link' target='_blank'></a></li>");
 
