@@ -63,57 +63,46 @@ class flickr_widget extends WP_Widget {
 	}
 
 	function widget($args, $instance) {
-
 		extract($args);
 
 		$title = apply_filters('widget_title', $instance['title']);
 		$flickrid = $instance['flickr_id'];
 		$count = (int) $instance['number'];
-		$widget_id = "flickr-". rand();
 
 		if ( $title ) {
 			echo $before_title . $title . $after_title;
 		}
 
 		echo $before_widget;
-
-		?>
-
-		<ul id="<?php echo $widget_id; ?>" class="flickr_images clearfix"></ul>
-
-		<script>
-		jQuery(document).ready(function($) {
-			var count = <?= $count ?>;
-			var url = "//api.flickr.com/services/feeds/photos_public.gne?ids=<?= $flickrid ?>&lang=en-us&format=json&jsoncallback=?";
-
-			$.getJSON(url, function(data) {
-				$.each(data.items, function(index, item) {
-					// Scale down
-					var src = item.media.m.replace('_m.jpg', '_s.jpg');
-
-					$('<img class="flickr">')
-						.attr("src", src)
-						.attr('alt', item.title)
-						.attr('width', 81)
-						.attr('height', 81)
-						.appendTo('#<?php echo $widget_id; ?>')
-						.wrap("<li><a href='" + item.link + "' class='flickr-img-link' target='_blank'></a></li>");
-
-					return index+1<count;
-				});
-			});
-		});
-		</script>
-
-		<?php
-
+		echo "<ul class='flickr_images clearfix' " .
+				"data-flickrid='" . $flickrid . "' " .
+				"data-count='" . $count . "' " .
+				"></ul>";
 		echo $after_widget;
+
+		$this->load_script();
 	}
 
+	function load_script() {
+		wp_enqueue_script('flickr_widget_script');
+	}
 }
 
+/* Add the script, yay */
+function register_flickr_script() {
+	wp_register_script(
+		'flickr_widget_script',
+		plugin_dir_url( __FILE__ ) . 'flickr-widget.js',
+		[ 'jquery' ],
+		null,
+		true
+	);
+}
+
+add_action('wp_enqueue_scripts', 'register_flickr_script');
+
 /* Low priority means we override the Dante theme's built in version */
-add_action( 'widgets_init', 'load_flickr_widget', 100 );
+add_action('widgets_init', 'load_flickr_widget', 100);
 
 function load_flickr_widget() {
 	register_widget('flickr_widget');
